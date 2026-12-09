@@ -1,0 +1,40 @@
+<link rel="import" href="../../../vendor/polymer/polymer.html">
+
+<dom-module id="test-fixture">
+  <script>
+    Polymer({
+      is: 'test-fixture',
+
+      create() {
+        this.restore()
+
+        const dom = Polymer.dom(this)
+        const template = dom.children.find(child => child.localName === 'template')
+
+        if (!template) return
+
+        const fragment = this.ownerDocument.importNode(template.content, true)
+        const nodes = this._fixtureNodes = Array.from(fragment.childNodes)
+        const elements = nodes.filter(node => node.nodeType === Node.ELEMENT_NODE)
+
+        dom.appendChild(fragment)
+        window.CustomElements?.takeRecords?.()
+
+        return elements.length > 1 ? elements : elements[0]
+      },
+
+      restore() {
+        const nodes = this._fixtureNodes
+        if (!nodes) return
+
+        this._fixtureNodes = null
+        for (const node of nodes) {
+          const parent = Polymer.dom(node).parentNode
+          if (parent) Polymer.dom(parent).removeChild(node)
+        }
+
+        window.CustomElements?.takeRecords?.()
+      }
+    })
+  </script>
+</dom-module>
